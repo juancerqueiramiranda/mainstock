@@ -1,6 +1,6 @@
 // =====================================================================
 //  CONFIGURAÇÃO DO SISTEMA
-//  1) Crie o projeto no Firebase (passo a passo no README.md).
+//  1) Crie o projeto no Firebase.
 //  2) Cole abaixo os valores de "firebaseConfig" que o Firebase mostra.
 //  Esses valores NÃO são senhas: o Firebase foi feito para eles ficarem
 //  públicos. Quem protege os dados são as regras do arquivo firestore.rules.

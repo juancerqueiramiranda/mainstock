@@ -1,7 +1,7 @@
 # Publica automaticamente no Firebase as regras de segurança (firestore.rules)
 # e cria o banco Firestore se ele ainda não existir.
 # Roda sozinho quando firestore.rules muda, ou manualmente em Actions > Firebase > Run workflow.
-# Precisa do segredo FIREBASE_SERVICE_ACCOUNT (passo a passo no README). Sem ele, não faz nada.
+# Precisa do segredo FIREBASE_SERVICE_ACCOUNT. Sem ele, não faz nada.
 
 name: Firebase
 
@@ -34,7 +34,7 @@ jobs:
     steps:
       - name: Aviso (chave não configurada)
         if: env.HAS_KEY != 'true'
-        run: echo "::notice::Segredo FIREBASE_SERVICE_ACCOUNT não configurado. Nada foi publicado. Veja o README."
+        run: echo "::notice::Segredo FIREBASE_SERVICE_ACCOUNT não configurado. Nada foi publicado."
 
       - uses: actions/checkout@v4
         if: env.HAS_KEY == 'true'
