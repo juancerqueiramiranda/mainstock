@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PROJECT_ID: inventory-mediterraneo
+  PROJECT_ID: mainstockbr
   LOCATION: southamerica-east1
 
 jobs:

@@ -1,6 +1,6 @@
 # Nunca suba chaves de conta de serviço
 *-firebase-adminsdk-*.json
-inventory-mediterraneo-*.json
+mainstockbr-*.json
 service-account*.json
 .firebase/
 node_modules/
