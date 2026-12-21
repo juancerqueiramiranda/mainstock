@@ -1,7 +1,7 @@
 {
   "name": "Mainstock",
-  "short_name": "Inventário",
-  "description": "Controle de estoque interno do Mainstock.",
+  "short_name": "Mainstock",
+  "description": "Controle de estoque para almoxarifados de escolas e empresas.",
   "lang": "pt-BR",
   "start_url": "./#painel",
   "scope": "./",

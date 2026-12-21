@@ -3,7 +3,7 @@ import { initFirebase, isConfigured, SDK_VERSION } from './firebase.js';
 import { createDev } from './dev.js';
 
 // Versão do sistema (mostrada no Diagnóstico e nos registros de erro). Atualize a cada publicação importante.
-export const APP_VERSION = '2026.12.09.06';
+export const APP_VERSION = '2026.12.21.01';
 import {
   h, clear, $, $$, toast, openModal, closeModal, initModal, confirmDialog,
   fmtDate, fmtDateTime, fmtNum, toDate, debounce, normalize, downloadCsv, field, selectEl, openCalendar, closeCalendar, initCustomSelects, closeSelectList,
@@ -159,7 +159,7 @@ const VIEW_TITLES = {
 };
 const PANEL_TITLES = { login: 'Entrar', register: 'Criar conta', forgot: 'Recuperar senha' };
 function setTitle(name) {
-  document.title = name ? `${name} · Mainstock` : 'Mainstock';
+  document.title = name ? `${name} · Mainstock` : 'Mainstock · Controle de estoque';
 }
 
 function showView(name) {
@@ -352,11 +352,17 @@ async function handleAuth(user) {
     showUsernameView(user, await readResetData(user.uid));
     return;
   }
+  const { F, db } = state.fb;
+  // Conta feita antes da mudança para nome.stock: escolhe o usuário novo antes de entrar
+  const current = (await F.getDoc(F.doc(db, 'users', user.uid))).data();
+  if (current && !USERNAME_RE.test(current.username || '')) {
+    showUsernameView(user, current, true);
+    return;
+  }
   if (!hasPassword(user)) {
     await showCreatePasswordView(user);
     return;
   }
-  const { F, db } = state.fb;
   state.profileUnsub = F.onSnapshot(F.doc(db, 'users', user.uid), (snap) => {
     // Perfil apagado com a pessoa logada (reset ou exclusão): volta para o cadastro
     if (!snap.exists()) { handleAuth(state.fb.auth.currentUser).catch((error) => showError(error)); return; }
@@ -414,6 +420,25 @@ async function createProfile(user, name, username, sector) {
   clearPending(user.uid);
 }
 
+// Aproveita a parte antes do ponto: "juan.antigo" vira "juan.stock"
+const newFormatUsername = (old) => {
+  const username = normalizeUsername(String(old || '').split('.')[0]);
+  return USERNAME_RE.test(username) ? username : '';
+};
+
+// Troca o usuário antigo pelo novo na mesma conta, sem perder nível de acesso nem histórico
+async function renameUser(user, name, username, sector) {
+  const { F, db } = state.fb;
+  const profileRef = F.doc(db, 'users', user.uid);
+  const old = (await F.getDoc(profileRef)).data();
+  const batch = F.writeBatch(db);
+  batch.set(F.doc(db, 'usernames', username), { uid: user.uid, email: user.email });
+  batch.update(profileRef, { name: name.slice(0, 80), username, sector: sector.slice(0, 40), updatedAt: F.serverTimestamp() });
+  if (old.username) batch.delete(F.doc(db, 'usernames', old.username));
+  await batch.commit();
+  state.renamingUser = false;
+}
+
 async function showCreatePasswordView(user) {
   const { F, db } = state.fb;
   const snap = await F.getDoc(F.doc(db, 'users', user.uid));
@@ -446,15 +471,18 @@ async function onCreatePassword(event) {
   });
 }
 
-function showUsernameView(user, reset = null) {
+// renaming: a conta já existe e só precisa de um usuário no formato novo
+function showUsernameView(user, reset = null, renaming = false) {
   const pending = readPending(user.uid);
+  state.renamingUser = renaming;
   $('#un-name').value = pending?.name || reset?.name || user.displayName || '';
-  $('#un-user').value = pending?.username || reset?.username || suggestUsername(user);
+  $('#un-user').value = pending?.username || (renaming ? newFormatUsername(reset.username) : reset?.username) || suggestUsername(user);
   $('#un-email').value = user.email;
   const sector = pending?.sector || reset?.sector || '';
   $('#un-sector').value = sectorOptions().includes(sector) ? sector : '';
   // Depois de um reset os dados já vêm preenchidos: a pessoa só confere e conclui
-  $('#un-reset-note').classList.toggle('hidden', !reset);
+  $('#un-reset-note').classList.toggle('hidden', !reset || renaming);
+  $('#un-rename-note').classList.toggle('hidden', !renaming);
   const needsPassword = !hasPassword(user);
   $('#un-pass-block').classList.toggle('hidden', !needsPassword);
   $('#un-password').value = '';
@@ -489,7 +517,8 @@ async function onChooseUsername(event) {
       // Primeiro o perfil, com o token renovado: ligar a senha antes mudava a conta
       // no meio do caminho e o banco recusava o cadastro.
       await user.getIdToken(true);
-      await createProfile(user, name, username, sector);
+      if (state.renamingUser) await renameUser(user, name, username, sector);
+      else await createProfile(user, name, username, sector);
       if (needsPassword) {
         try {
           await addPasswordToAccount(user, password);
@@ -3658,7 +3687,7 @@ function showAuthPanel(panel) {
 }
 
 function bindStaticUi() {
-  document.title = `Inventário · ${ORG_NAME}`;
+  document.title = `${ORG_NAME} · Controle de estoque`;
   $('#form-login').addEventListener('submit', onLogin);
   $('#form-register').addEventListener('submit', onRegister);
   $('#form-forgot').addEventListener('submit', onForgot);

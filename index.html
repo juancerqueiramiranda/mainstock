@@ -9,8 +9,8 @@
   <meta name="format-detection" content="telephone=no" />
   <meta name="apple-mobile-web-app-title" content="Inventário" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Controle de estoque interno do Mainstock." />
-  <title>Mainstock</title>
+  <meta name="description" content="Controle de estoque para almoxarifados de escolas e empresas." />
+  <title>Mainstock · Controle de estoque</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
@@ -46,7 +46,6 @@
       <button type="button" class="lockup logo-link" data-go-login aria-label="Mainstock. Voltar para a tela de login" title="Voltar para a tela de login">
         <img src="assets/logo-login.svg" alt="" width="92" height="92" />
         <span class="lockup-text">
-          <span class="lockup-pre">Controle de estoque</span>
           <span class="gate-brand-name">Mainstock</span>
         </span>
       </button>
@@ -209,6 +208,7 @@
       <h1>Complete seu cadastro</h1>
       <p class="muted">Falta pouco. O administrador usa estes dados para liberar o seu acesso, e o usuário é o que você digita para entrar.</p>
       <p class="reset-note hidden" id="un-reset-note">Seu perfil foi resetado por um administrador. Seus dados já estão preenchidos: confira e clique em concluir. Depois disso, o acesso precisa ser liberado de novo.</p>
+      <p class="reset-note hidden" id="un-rename-note">O sistema agora se chama Mainstock e os usuários terminam em <strong>.stock</strong>. Confira o seu e clique em concluir. Seu nível de acesso continua o mesmo.</p>
       <form id="form-username" novalidate>
         <label class="field">
           <span class="field-label">Nome completo</span>
@@ -332,7 +332,7 @@
         <button type="button" class="logo-link" id="brand-home" aria-label="Voltar para a tela de login" title="Voltar para a tela de login"><img src="assets/logo.svg" alt="" width="36" height="36" /></button>
         <div>
           <p class="brand-name">Mainstock</p>
-          <p class="brand-sub">Inventário</p>
+          <p class="brand-sub">Controle de estoque</p>
         </div>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
       </div>

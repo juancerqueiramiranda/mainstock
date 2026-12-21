@@ -81,6 +81,12 @@ service cloud.firestore {
       return /databases/$(database)/documents/usernames/$(name);
     }
 
+    // Conta anterior ao formato nome.stock, que ainda precisa trocar de usuário
+    function oldUsername(uid) {
+      return exists(userPath(uid))
+        && !get(userPath(uid)).data.get('username', '').matches('^[a-z0-9]{2,20}[.]stock$');
+    }
+
     // Contas que ninguém reseta nem exclui pelo painel: admin principal e Dev
     function protectedEmail(email) {
       return email is string && (email.lower() in adminEmails() || email.lower() in devEmails());
@@ -106,8 +112,9 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'email'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email
-        // só junto com a criação do perfil, e o perfil aponta para este nome
-        && !exists(userPath(request.auth.uid))
+        // só junto com a criação do perfil (ou com a troca de um usuário no formato antigo),
+        // e o perfil aponta para este nome
+        && (!exists(userPath(request.auth.uid)) || oldUsername(request.auth.uid))
         && getAfter(userPath(request.auth.uid)).data.username == name;
       // Troca de e-mail: a dona do nome guarda o e-mail novo enquanto espera a confirmação
       // (o login por nome.stock tenta os dois) e, depois de confirmado, passa a apontar para ele.
@@ -126,7 +133,10 @@ service cloud.firestore {
       // refaz o cadastro escolhendo outro usuário (nesse momento ela ainda não tem perfil).
       allow delete: if (isDev() && resource.data.uid != request.auth.uid)
         || canRemoveAccount(resource.data.uid, resource.data.get('email', ''))
-        || (verified() && resource.data.uid == request.auth.uid && !exists(userPath(request.auth.uid)));
+        || (verified() && resource.data.uid == request.auth.uid && !exists(userPath(request.auth.uid)))
+        // ou quando troca o usuário antigo pelo novo
+        || (verified() && resource.data.uid == request.auth.uid && oldUsername(request.auth.uid)
+          && getAfter(userPath(request.auth.uid)).data.username != name);
     }
 
     // ---------------- Perfis resetados ----------------
@@ -194,7 +204,12 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && (request.resource.data.email == resource.data.email
             || (request.auth.uid == uid && request.resource.data.email == request.auth.token.email))
-        && request.resource.data.get('username', '') == resource.data.get('username', '')
+        && (request.resource.data.get('username', '') == resource.data.get('username', '')
+            // usuário no formato antigo: a própria pessoa troca uma vez pelo novo, já reservado para ela
+            || (request.auth.uid == uid && oldUsername(uid)
+              && request.resource.data.username is string
+              && existsAfter(usernamePath(request.resource.data.username))
+              && getAfter(usernamePath(request.resource.data.username)).data.uid == uid))
         && request.resource.data.createdAt == resource.data.createdAt
         && str(request.resource.data.name, 1, 80)
         && (!('sector' in request.resource.data) || str(request.resource.data.sector, 1, 40))
@@ -202,7 +217,7 @@ service cloud.firestore {
         && tiSectorOk()
         && (
           (request.auth.uid == uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'sector', 'email', 'updatedAt']))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'username', 'sector', 'email', 'updatedAt']))
           ||
           (level() >= 4
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'sector', 'role', 'active', 'updatedAt'])

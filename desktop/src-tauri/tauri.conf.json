@@ -16,8 +16,8 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "publisher": "Mainstock",
-    "shortDescription": "Inventário e almoxarifado do Mainstock",
+    "publisher": "Juan Pablo Cerqueira Miranda",
+    "shortDescription": "Controle de estoque e almoxarifado",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

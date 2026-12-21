@@ -1,6 +1,6 @@
 // Guarda os arquivos do próprio site para abrir rápido e funcionar como aplicativo.
 // Os dados do inventário NÃO ficam guardados aqui: vêm sempre do Firebase.
-const CACHE = 'inventario-v61';
+const CACHE = 'mainstock-v62';
 const SHELL = [
   './',
   './index.html',

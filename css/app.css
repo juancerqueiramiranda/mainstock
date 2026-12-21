@@ -583,7 +583,6 @@ input[aria-invalid="true"]:focus, select[aria-invalid="true"]:focus { box-shadow
 /* ---------- Marca na tela de login ---------- */
 .lockup { display: flex; align-items: center; gap: 1.1rem; }
 .gate-brand .lockup img { margin: 0; border-radius: 20px; box-shadow: 0 0 0 1px rgba(255,255,255,0.12); flex: none; }
-.lockup-pre { margin: 0 0 0.1rem; font-size: clamp(1rem, 1.6vw, 1.35rem); color: #a9c6e3; letter-spacing: 0.01em; }
 .gate-brand .gate-brand-sub { margin-top: 1.1rem; }
 @media (max-width: 860px) {
   .gate-brand .lockup img { width: 56px; height: 56px; border-radius: 13px; }
@@ -597,7 +596,7 @@ input[aria-invalid="true"]:focus, select[aria-invalid="true"]:focus { box-shadow
 .gate-card .logo-link.gate-logo { margin-bottom: 1rem; }
 .lockup.logo-link { border-radius: 20px; }
 .lockup-text { display: flex; flex-direction: column; }
-.lockup-text .lockup-pre, .lockup-text .gate-brand-name { display: block; }
+.lockup-text .gate-brand-name { display: block; }
 .brand .logo-link { border-radius: 9px; }
 
 /* ---------- Confirmação de e-mail ---------- */
