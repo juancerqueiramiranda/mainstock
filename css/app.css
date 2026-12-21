@@ -497,9 +497,12 @@ input[aria-invalid="true"]:focus, select[aria-invalid="true"]:focus { box-shadow
   .inline-form { flex-direction: column; }
 }
 
+/* Animações: no Auto seguem o aparelho; "Sempre" (data-motion=on) passa por cima; "Nunca" desliga tudo */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  :root:not([data-motion="on"]) *, :root:not([data-motion="on"]) *::before, :root:not([data-motion="on"]) *::after { animation: none !important; transition: none !important; }
 }
+:root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after { animation: none !important; transition: none !important; }
+.motion-hint { margin: 0.45rem 0.4rem 0; font-size: 0.76rem; line-height: 1.35; color: #f3d79b; }
 
 @media print {
   .sidebar, .toolbar, .head-actions, .col-actions, .toasts { display: none !important; }
@@ -924,7 +927,7 @@ button, a, summary, select, label, .stat, .nav-item { touch-action: manipulation
   .tab-pill.show { opacity: 1; }
   @keyframes tab-pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) {
-    .tabbar .tab-item.on svg, .tabbar .tab-item.on span { animation: none; }
+    :root:not([data-motion="on"]) .tabbar .tab-item.on svg, :root:not([data-motion="on"]) .tabbar .tab-item.on span { animation: none; }
   }
   .tab-dot { position: absolute; top: 9px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 2px var(--deep); }
 
@@ -1478,8 +1481,8 @@ textarea:hover:not(:disabled):not(:focus):not([aria-invalid="true"]), .date-btn:
 
 /* Quem pede menos movimento no aparelho: nada desliza, as telas só aparecem com um fade curto */
 @media (prefers-reduced-motion: reduce) {
-  .section-enter { animation: section-fade 0.18s ease backwards; }
-  .nav-item, .nav-item:active { transition: color 0.2s ease; transform: none; }
+  :root:not([data-motion="on"]) .section-enter { animation: section-fade 0.18s ease backwards; }
+  :root:not([data-motion="on"]) .nav-item, :root:not([data-motion="on"]) .nav-item:active { transition: color 0.2s ease; transform: none; }
 }
 @keyframes section-fade { from { opacity: 0; } }
 
@@ -1708,7 +1711,7 @@ textarea:hover:not(:disabled):not(:focus):not([aria-invalid="true"]), .date-btn:
   .nav-dev.active .nav-icon { stroke: #c4b0ff; }
 }
 @keyframes tab-pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .nav-item.active .nav-icon { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="on"]) .nav-item.active .nav-icon { animation: none; } }
 @media (min-width: 861px) {
   .rail-btn { color: #9fbad6; font-weight: 600; border-radius: 16px; }
   .rail-btn:hover { background: transparent; color: #fff; }

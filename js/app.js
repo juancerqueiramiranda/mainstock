@@ -3,7 +3,7 @@ import { initFirebase, isConfigured, SDK_VERSION } from './firebase.js';
 import { createDev } from './dev.js';
 
 // Versão do sistema (mostrada no Diagnóstico e nos registros de erro). Atualize a cada publicação importante.
-export const APP_VERSION = '2026.12.21.04';
+export const APP_VERSION = '2026.12.21.05';
 import {
   h, clear, $, $$, toast, openModal, closeModal, initModal, confirmDialog,
   fmtDate, fmtDateTime, fmtNum, toDate, debounce, normalize, downloadCsv, field, selectEl, openCalendar, closeCalendar, initCustomSelects, closeSelectList,
@@ -1415,7 +1415,8 @@ function syncHighlights() {
 // "pular" quando a tela nova está sendo montada. Cada parte tem duas camadas: a borda
 // (atrás) e o preenchimento (na frente, 1px menor), para o contorno sair contínuo.
 const GOO_STEPS = 36;
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Respeita a escolha em "Animações" (Auto segue o aparelho; Sempre e Nunca passam por cima)
+const reducedMotion = () => (window.inventarioAnimacao ? !window.inventarioAnimacao.on() : window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const easeOutQuad = (t) => 1 - (1 - t) ** 2;
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
@@ -1627,15 +1628,17 @@ function syncTabbar() {
   glideGoo(pill, box.left - barBox.left + inset, box.width - inset * 2, { min: Math.min(...tabs), max: Math.max(...tabs) });
 }
 
-// Seletor de tema (Auto / Claro / Escuro): a mesma gota
+// Seletores de tema e de animações: a mesma gota
 function syncThemeGoo() {
-  const box = $('.theme-options');
-  if (!box) return;
+  for (const box of $$('.theme-options')) syncOptionGoo(box);
+}
+
+function syncOptionGoo(box) {
   let wrap = box.querySelector('.goo');
   if (!wrap) { wrap = h('span', { class: 'goo goo-theme', 'aria-hidden': 'true' }); box.prepend(wrap); box.classList.add('has-goo'); }
   const target = box.querySelector('[aria-checked="true"]');
   if (!target || !box.offsetWidth || !target.offsetWidth) { wrap._at = null; wrap.classList.remove('show'); return; }
-  const opts = $$('[data-theme-option]', box).map((b) => b.offsetLeft);
+  const opts = $$('[role="radio"]', box).map((b) => b.offsetLeft);
   glideGoo(wrap, target.offsetLeft, target.offsetWidth, { min: Math.min(...opts), max: Math.max(...opts) });
 }
 
@@ -1956,7 +1959,7 @@ function renderProducts() {
 function openQuick(p, type) {
   state.quick = state.quick?.id === p.id && state.quick.type === type ? null : { id: p.id, type, qty: 1 };
   renderProducts();
-  if (state.quick) requestAnimationFrame(() => $('.quick-go')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  if (state.quick) requestAnimationFrame(() => $('.quick-go')?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }));
 }
 
 function quickPanel(p) {
@@ -3767,6 +3770,18 @@ function bindStaticUi() {
     for (const btn of $$('[data-theme-option]')) btn.setAttribute('aria-checked', String(btn.dataset.themeOption === current));
     syncThemeGoo();
   };
+  const syncMotionButtons = () => {
+    const current = window.inventarioAnimacao?.get() || 'auto';
+    for (const btn of $$('[data-motion-option]')) btn.setAttribute('aria-checked', String(btn.dataset.motionOption === current));
+    // No Auto, avisa quando o aparelho está desligando as animações
+    const hint = $('#motion-hint');
+    if (hint) hint.classList.toggle('hidden', !(current === 'auto' && window.inventarioAnimacao?.systemReduces()));
+    syncThemeGoo();
+  };
+  syncMotionButtons();
+  for (const btn of $$('[data-motion-option]')) {
+    btn.addEventListener('click', () => { window.inventarioAnimacao?.set(btn.dataset.motionOption); syncMotionButtons(); });
+  }
   for (const btn of $$('[data-theme-option]')) {
     btn.addEventListener('click', () => { window.inventarioTema?.set(btn.dataset.themeOption); syncThemeButtons(); });
   }
@@ -3846,7 +3861,7 @@ function bindStaticUi() {
     box.addEventListener('click', () => {
       state.panelFilter = state.panelFilter === box.dataset.panel ? '' : box.dataset.panel; // clicar de novo volta ao normal
       renderDashboard();
-      if (window.matchMedia('(max-width: 860px)').matches) $('#low-list').closest('.panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (window.matchMedia('(max-width: 860px)').matches) $('#low-list').closest('.panel').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
     });
   }
   $('#expiry-more').addEventListener('click', () => { state.expiryShowAll = !state.expiryShowAll; renderExpiryPanel(); });
