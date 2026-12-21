@@ -541,7 +541,7 @@ export function createDev(ctx) {
   function downloadTemplate() {
     downloadCsv('modelo-importacao-produtos.csv', [
       ['Produto', 'Código', 'Grupo', 'Setor', 'Local', 'Quantidade', 'Unidade', 'Mínimo', 'Observações'],
-      ['Papel A4 75g', 'PAP-001', 'Papelaria', 'Secretaria', 'Almoxarifado, prateleira 1', '40', 'resma', '10', ''],
+      ['Papel A4 75g', 'PAP-001', 'Papelaria', 'Administrativo', 'Almoxarifado, prateleira 1', '40', 'resma', '10', ''],
       ['Detergente neutro 500ml', '', 'Limpeza', 'Manutenção', 'Depósito', '12', 'un', '4', 'Marca indiferente']
     ]);
   }

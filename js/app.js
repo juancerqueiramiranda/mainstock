@@ -3,7 +3,7 @@ import { initFirebase, isConfigured, SDK_VERSION } from './firebase.js';
 import { createDev } from './dev.js';
 
 // Versão do sistema (mostrada no Diagnóstico e nos registros de erro). Atualize a cada publicação importante.
-export const APP_VERSION = '2026.12.21.02';
+export const APP_VERSION = '2026.12.21.04';
 import {
   h, clear, $, $$, toast, openModal, closeModal, initModal, confirmDialog,
   fmtDate, fmtDateTime, fmtNum, toDate, debounce, normalize, downloadCsv, field, selectEl, openCalendar, closeCalendar, initCustomSelects, closeSelectList,
@@ -565,7 +565,7 @@ function applyProfile(profile) {
     const inactive = profile && profile.active === false;
     $('#pending-title').textContent = inactive ? 'Acesso desativado' : 'Cadastro recebido';
     $('#pending-text').textContent = inactive
-      ? 'Sua conta foi desativada por um administrador. Fale com a coordenação se achar que isso é um engano.'
+      ? 'Sua conta foi desativada por um administrador. Fale com o administrador se achar que isso é um engano.'
       : 'Seu e-mail foi confirmado. Agora um administrador precisa liberar o seu acesso. Esta tela atualiza sozinha quando isso acontecer.';
     showView('pending');
     return;
@@ -2056,7 +2056,7 @@ function openProductForm(product = null) {
     field('Código', inputs.code),
     field('Unidade', inputs.unit),
     field('Grupo', inputs.category, 'Tipo do item: Papelaria, Limpeza…'),
-    field('Setor', inputs.group, 'A quem pertence: Secretaria, Laboratório…'),
+    field('Setor', inputs.group, 'A quem pertence: Financeiro, Produção…'),
     field(editing ? 'Quantidade atual' : 'Quantidade inicial', inputs.quantity, editing ? 'Para mudar, use Entrada, Saída ou Contagem.' : null),
     field('Estoque mínimo', inputs.min, 'Abaixo disso o produto aparece em "Precisam de reposição".'),
     h('div', { class: 'span-2' }, field('Onde fica', inputs.location)),
@@ -2180,7 +2180,7 @@ function openMovement(p, type) {
   if (state.level < 2 || (type === 'ajuste' && state.level < 3)) return;
   const titles = { entrada: 'Registrar entrada', saida: 'Registrar saída', ajuste: 'Contagem de estoque' };
   const qtyLabel = { entrada: 'Quantidade que chegou', saida: 'Quantidade que saiu', ajuste: 'Quantidade contada na prateleira' };
-  const notePh = { entrada: 'Ex.: Nota fiscal 1234, doação', saida: 'Ex.: Para a sala 3B, prof. Ana', ajuste: 'Ex.: Inventário de fim de semestre' };
+  const notePh = { entrada: 'Ex.: Nota fiscal 1234', saida: 'Ex.: Financeiro, para a Ana', ajuste: 'Ex.: Inventário de fim de ano' };
 
   const qty = h('input', { type: 'number', min: type === 'ajuste' ? 0 : 1, max: type === 'saida' ? p.quantity : 1000000000, step: 1, required: true, inputmode: 'numeric', value: type === 'ajuste' ? p.quantity : '' });
   // Entrada: validade do que chegou. Produto com validade já mostra o campo; sem validade, fica atrás de um link.
@@ -2386,7 +2386,7 @@ function openLoanForm(product = null) {
     [{ value: '', label: 'Escolha o item' }, ...available.map((p) => ({ value: p.id, label: `${p.name} (${fmtNum(p.quantity)} ${p.unit || 'un'})` }))],
     product?.id || '');
   const qty = h('input', { type: 'number', min: 1, step: 1, value: 1, required: true, inputmode: 'numeric' });
-  const borrower = h('input', { type: 'text', maxlength: 80, required: true, placeholder: 'Ex.: Prof. Ana, sala 3B', autocomplete: 'off' });
+  const borrower = h('input', { type: 'text', maxlength: 80, required: true, placeholder: 'Ex.: Ana, do Financeiro', autocomplete: 'off' });
   const inAWeek = new Date(); inAWeek.setDate(inAWeek.getDate() + 7);
   const due = dateInput(isoDay(inAWeek), { min: isoDay(new Date()) });
   const note = h('input', { type: 'text', maxlength: 200, placeholder: 'Ex.: com cabo HDMI e controle' });
@@ -2726,8 +2726,8 @@ function renderTaxonomyList(collectionName, listEl, key, noun) {
 }
 
 const SUGGESTIONS = {
-  categories: ['Papelaria', 'Limpeza', 'Informática', 'Escritório', 'Copa e cozinha', 'Manutenção', 'Material pedagógico', 'Esportes'],
-  groups: ['Secretaria', 'Coordenação', 'Direção', 'Almoxarifado', 'Sala dos professores', 'Laboratório', 'Biblioteca', 'Cantina', 'Manutenção', 'Tecnologia (TI)']
+  categories: ['Papelaria', 'Limpeza', 'Informática', 'Escritório', 'Copa e cozinha', 'Manutenção', 'Embalagem', 'Ferramentas'],
+  groups: ['Administrativo', 'Financeiro', 'Recursos humanos', 'Compras', 'Comercial', 'Produção', 'Logística', 'Almoxarifado', 'Manutenção', 'Tecnologia (TI)']
 };
 
 async function addSuggestions(event, collectionName, noun) {
