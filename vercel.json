@@ -46,7 +46,7 @@
       ]
     },
     {
-      "source": "/js/(.*)",
+      "source": "/src/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

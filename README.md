@@ -57,7 +57,10 @@ As permissões são conferidas no servidor, pelas regras do Firestore, e não s�
 ```
 index.html         telas do sistema
 css/               visual
-js/                lógica do sistema
+src/app/           abertura, navegação e eventos
+src/features/      um assunto por pasta: produtos, empréstimos, chamados
+src/components/    peças de tela usadas em mais de um assunto
+src/lib/           datas, formatação, estado e conexão com o Firebase
 firestore.rules    permissões e validação dos dados
 desktop/           programa de Windows
 ```

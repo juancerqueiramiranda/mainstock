@@ -5,3 +5,10 @@ firebase.json
 .firebaserc
 firestore.rules
 firestore.indexes.json
+
+# Só para desenvolvimento
+package.json
+package-lock.json
+eslint.config.js
+.prettierrc.json
+src/**/*.test.js

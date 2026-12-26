@@ -3,7 +3,7 @@
 // e o resultado volta para o programa por um endereço local (127.0.0.1) que só ele escuta.
 // O "state" é um código aleatório criado pelo programa: sem ele, o programa recusa a resposta.
 
-import { firebaseConfig } from './config.js';
+import { firebaseConfig } from '../../config.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const params = new URLSearchParams(location.search);
@@ -28,7 +28,8 @@ function backToProgram(query) {
 
 if (!valid) {
   $('dl-title').textContent = 'Link de login inválido';
-  $('dl-text').textContent = 'Esta página só funciona quando aberta pelo programa Mainstock. Volte ao programa e clique em "Entrar com Google" de novo.';
+  $('dl-text').textContent =
+    'Esta página só funciona quando aberta pelo programa Mainstock. Volte ao programa e clique em "Entrar com Google" de novo.';
   startBtn.remove();
   cancelBtn.remove();
 } else {
@@ -41,7 +42,10 @@ if (!valid) {
       A = authMod;
       const app = P.initializeApp(firebaseConfig, 'login-do-programa');
       // Sessão só na memória: o navegador não fica logado depois.
-      auth = A.initializeAuth(app, { persistence: A.inMemoryPersistence, popupRedirectResolver: A.browserPopupRedirectResolver });
+      auth = A.initializeAuth(app, {
+        persistence: A.inMemoryPersistence,
+        popupRedirectResolver: A.browserPopupRedirectResolver
+      });
       auth.languageCode = 'pt-BR';
       startBtn.disabled = false;
     })

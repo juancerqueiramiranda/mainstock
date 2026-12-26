@@ -1,9 +1,9 @@
 // Inicialização única do Firebase (SDK oficial via CDN do Google).
 // O projeto não tem etapa de build (é HTML + JS puro publicado no GitHub Pages),
-// por isso a configuração fica em js/config.js em vez de variáveis de ambiente.
+// por isso a configuração fica em src/config.js em vez de variáveis de ambiente.
 // Esses valores são públicos por natureza; a proteção dos dados está em firestore.rules.
 
-import { firebaseConfig } from './config.js';
+import { firebaseConfig } from '../config.js';
 
 export const SDK_VERSION = '13.4.0';
 const SDK = `https://www.gstatic.com/firebasejs/${SDK_VERSION}/`;

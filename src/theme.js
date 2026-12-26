@@ -10,7 +10,7 @@
     try {
       var value = localStorage.getItem(KEY);
       return value === 'claro' || value === 'escuro' ? value : 'auto';
-    } catch (e) {
+    } catch {
       return 'auto';
     }
   }
@@ -42,7 +42,7 @@
     try {
       var value = localStorage.getItem(MOTION_KEY);
       return value === 'sempre' || value === 'nunca' ? value : 'auto';
-    } catch (e) {
+    } catch {
       return 'auto';
     }
   }
@@ -59,7 +59,9 @@
   window.inventarioAnimacao = {
     get: motionPref,
     // o aparelho está pedindo menos movimento?
-    systemReduces: function () { return !!reduceMq && reduceMq.matches; },
+    systemReduces: function () {
+      return !!reduceMq && reduceMq.matches;
+    },
     // as animações estão valendo agora?
     on: function () {
       var p = motionPref();
@@ -70,7 +72,9 @@
       try {
         if (value === 'sempre' || value === 'nunca') localStorage.setItem(MOTION_KEY, value);
         else localStorage.removeItem(MOTION_KEY);
-      } catch (e) { motionMemory = value; }
+      } catch {
+        motionMemory = value;
+      }
       applyMotion();
     }
   };
@@ -82,7 +86,9 @@
       try {
         if (value === 'claro' || value === 'escuro') localStorage.setItem(KEY, value);
         else localStorage.removeItem(KEY);
-      } catch (e) { memory = value; /* sem armazenamento: vale só até fechar */ }
+      } catch {
+        memory = value; /* sem armazenamento: vale só até fechar */
+      }
       apply();
     }
   };
